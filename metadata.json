@@ -1,0 +1,6 @@
+{
+  "name": "Rattil (رتِّل)",
+  "description": "AI-powered Quran recitation and memorization companion with real-time voice recognition, interactive mushaf, and smart spaced repetition.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

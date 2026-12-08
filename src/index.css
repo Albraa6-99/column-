@@ -1,0 +1,409 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer utilities {
+  .font-quran {
+    font-family: 'Amiri Quran', 'Scheherazade New', 'Amiri', serif;
+    line-height: 2.35;
+    font-feature-settings: "liga" 1, "calt" 1, "mark" 1, "mkmk" 1;
+  }
+  .font-ui {
+    font-family: 'Cairo', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+:root,
+.dark {
+  --color-primary: #6effc0;
+  --color-primary-dim: #005236;
+  --color-secondary: #e9c349;
+  --color-surface: #0b100f;
+  --color-surface-container: #151c1b;
+  --color-surface-variant: #293533;
+  --color-error: #ffb4ab;
+  --color-error-dim: #93000a;
+  --color-on-surface: #eff4f2;
+  --color-on-surface-variant: #b4c7bd;
+
+  --radius-container: 30px;
+  --radius-button: 9999px;
+  --glass-bg: color-mix(in srgb, var(--color-surface-container) 44%, rgba(255, 255, 255, 0.04));
+  --glass-inner-bg: color-mix(in srgb, var(--color-surface) 38%, rgba(255, 255, 255, 0.05));
+  --glass-border: color-mix(in srgb, #ffffff 18%, var(--color-primary) 24%);
+  --glass-highlight: rgba(255, 255, 255, 0.2);
+  --glass-blur: blur(30px) saturate(185%);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 40px -12px rgba(0, 0, 0, 0.5);
+}
+
+.light {
+  --color-primary: #006c4a;
+  --color-primary-dim: #d2f6e5;
+  --color-secondary: #8a6d00;
+  --color-surface: #eaf3ef;
+  --color-surface-container: #ffffff;
+  --color-surface-variant: #cfe0d7;
+  --color-error: #ba1a1a;
+  --color-error-dim: #ffdad6;
+  --color-on-surface: #131b17;
+  --color-on-surface-variant: #415249;
+
+  --radius-container: 30px;
+  --radius-button: 9999px;
+  --glass-bg: color-mix(in srgb, #ffffff 52%, var(--color-primary-dim) 10%);
+  --glass-inner-bg: color-mix(in srgb, #ffffff 44%, var(--color-surface) 34%);
+  --glass-border: color-mix(in srgb, #ffffff 82%, var(--color-primary) 26%);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-blur: blur(28px) saturate(185%);
+  --glass-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 14px 36px -10px rgba(14, 34, 24, 0.14);
+}
+
+/* Color Palettes */
+.theme-emerald {
+  /* Default classic emerald/gold */
+}
+
+.dark.theme-blue {
+  --color-primary: #5cb8ff;
+  --color-primary-dim: #004b7a;
+  --color-secondary: #ffb75c;
+}
+.light.theme-blue {
+  --color-primary: #006399;
+  --color-primary-dim: #d5ecff;
+  --color-secondary: #996300;
+}
+
+.dark.theme-purple {
+  --color-primary: #dcb8ff;
+  --color-primary-dim: #4c1d7a;
+  --color-secondary: #ffb8dc;
+}
+.light.theme-purple {
+  --color-primary: #6d28d9;
+  --color-primary-dim: #ede9fe;
+  --color-secondary: #be185d;
+}
+
+/* App UI Styles — All gracefully rounded with rich glass translucency */
+.theme-glass {
+  --radius-container: 28px;
+  --radius-button: 9999px;
+  --glass-bg: color-mix(in srgb, var(--color-surface-container) 48%, transparent);
+  --glass-blur: blur(26px) saturate(165%);
+  --glass-border: color-mix(in srgb, var(--color-on-surface) 16%, transparent);
+}
+
+.theme-minimal {
+  --radius-container: 24px;
+  --radius-button: 9999px;
+  --glass-bg: color-mix(in srgb, var(--color-surface-container) 78%, transparent);
+  --glass-border: color-mix(in srgb, var(--color-surface-variant) 80%, transparent);
+  --glass-blur: blur(14px);
+  --glass-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.12);
+}
+
+.theme-liquid {
+  --radius-container: 30px;
+  --radius-button: 9999px;
+}
+
+.dark.theme-liquid {
+  --glass-bg: color-mix(in srgb, var(--color-surface-container) 42%, rgba(255, 255, 255, 0.05));
+  --glass-inner-bg: color-mix(in srgb, var(--color-surface) 36%, rgba(255, 255, 255, 0.05));
+  --glass-border: color-mix(in srgb, #ffffff 20%, var(--color-primary) 26%);
+  --glass-blur: blur(32px) saturate(195%);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 16px 42px -12px rgba(0, 0, 0, 0.52);
+}
+
+.light.theme-liquid {
+  --glass-bg: color-mix(in srgb, #ffffff 50%, var(--color-primary-dim) 12%);
+  --glass-inner-bg: color-mix(in srgb, #ffffff 42%, var(--color-surface) 38%);
+  --glass-border: color-mix(in srgb, #ffffff 85%, var(--color-primary) 26%);
+  --glass-blur: blur(30px) saturate(195%);
+  --glass-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04),
+    0 14px 36px -10px rgba(14, 34, 24, 0.14);
+}
+
+html {
+  background-color: var(--color-surface);
+  color: var(--color-on-surface);
+  min-height: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-surface);
+  background-image:
+    radial-gradient(74vw 56vh at 10% 4%, color-mix(in srgb, var(--color-primary) 20%, transparent), transparent 70%),
+    radial-gradient(66vw 52vh at 90% 14%, color-mix(in srgb, var(--color-secondary) 16%, transparent), transparent 72%),
+    radial-gradient(80vw 58vh at 50% 96%, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent 74%);
+  background-attachment: fixed;
+  color: var(--color-on-surface);
+  min-height: 100dvh;
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.light body {
+  background-image:
+    radial-gradient(72vw 54vh at 10% 4%, color-mix(in srgb, var(--color-primary) 16%, transparent), transparent 70%),
+    radial-gradient(64vw 50vh at 90% 14%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 72%),
+    radial-gradient(80vw 54vh at 50% 96%, color-mix(in srgb, var(--color-primary) 12%, transparent), transparent 74%);
+}
+
+/* Universal Multi-Device Auto-Scaling */
+/* 1. Square Smartwatches & Ultra-Compact Displays (<= 340px) */
+@media (max-width: 340px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+/* 2. Smartphones (341px - 639px) */
+@media (min-width: 341px) and (max-width: 639px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+/* 3. Tablets / iPads & Laptops (640px - 1699px) */
+@media (min-width: 640px) and (max-width: 1699px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+/* 4. Smart TVs & Large 4K Displays (>= 1700px & tall) */
+@media (min-width: 1700px) and (min-height: 850px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* 5. Car Android / Car Cassette Head Units (Wide Landscape, Short Height) */
+@media (max-height: 540px) and (min-width: 580px) {
+  .car-compact-nav {
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+    bottom: 6px !important;
+  }
+  .car-compact-nav button {
+    min-height: 36px !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+  }
+  .car-compact-dock {
+    bottom: 56px !important;
+  }
+  .car-compact-header {
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+  }
+}
+
+/* Keyboard / TV D-Pad Focus Indicator */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+html,
+body,
+* {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+}
+
+@layer components {
+  .ui-panel {
+    background-color: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-container, 30px);
+    box-shadow: var(--glass-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .liquid-glass-bar {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-bg) 90%, rgba(255, 255, 255, 0.16)) 0%,
+      var(--glass-bg) 100%
+    );
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
+    box-shadow: var(--glass-shadow);
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .liquid-glass-pill {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 9999px;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .liquid-inner-card {
+    background-color: var(--glass-inner-bg);
+    backdrop-filter: blur(18px) saturate(165%);
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    border: 1px solid var(--glass-border);
+    border-radius: 24px;
+  }
+
+  .ui-button {
+    border-radius: var(--radius-button, 9999px);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease;
+  }
+}
+
+/* Mushaf Edition Templates (More Translucent & Rounded 3xl Edges) */
+.mushaf-madani {
+  background: linear-gradient(180deg, rgba(252, 250, 242, 0.72) 0%, rgba(245, 239, 224, 0.78) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  color: #17231c;
+  border: 3px double rgba(29, 107, 77, 0.75);
+  border-radius: 32px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), inset 0 0 36px rgba(29, 107, 77, 0.08), 0 18px 40px -12px rgba(0, 0, 0, 0.2);
+}
+.dark .mushaf-madani {
+  background: linear-gradient(180deg, rgba(16, 26, 22, 0.56) 0%, rgba(12, 20, 17, 0.66) 100%);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  color: #eef3ef;
+  border: 3px double rgba(110, 255, 192, 0.36);
+  border-radius: 32px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 40px rgba(0, 0, 0, 0.35), 0 18px 40px -12px rgba(0, 0, 0, 0.5);
+}
+
+.mushaf-makki {
+  background: linear-gradient(180deg, rgba(255, 253, 247, 0.74) 0%, rgba(247, 240, 222, 0.8) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  -webkit-backdrop-filter: blur(26px) saturate(165%);
+  color: #1f1a12;
+  border: 3px double rgba(182, 138, 45, 0.78);
+  border-radius: 32px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), inset 0 0 42px rgba(182, 138, 45, 0.12), 0 18px 40px -12px rgba(0, 0, 0, 0.22);
+}
+.dark .mushaf-makki {
+  background: linear-gradient(180deg, rgba(24, 21, 15, 0.58) 0%, rgba(18, 15, 10, 0.68) 100%);
+  backdrop-filter: blur(28px) saturate(175%);
+  -webkit-backdrop-filter: blur(28px) saturate(175%);
+  color: #f3ead7;
+  border: 3px double rgba(233, 195, 73, 0.42);
+  border-radius: 32px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 0 44px rgba(163, 125, 43, 0.12), 0 18px 40px -12px rgba(0, 0, 0, 0.54);
+}
+
+.mushaf-classic {
+  background: linear-gradient(90deg, rgba(160, 125, 65, 0.08) 0%, rgba(248, 238, 216, 0.78) 6%, rgba(251, 244, 228, 0.84) 50%, rgba(248, 238, 216, 0.78) 94%, rgba(160, 125, 65, 0.12) 100%);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  color: #1c160c;
+  border: 4px double rgba(158, 126, 70, 0.8);
+  border-radius: 28px;
+  box-shadow: inset 0 0 32px rgba(120, 88, 35, 0.14), 0 20px 44px -12px rgba(0, 0, 0, 0.24);
+}
+.dark .mushaf-classic {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.25) 0%, rgba(30, 27, 22, 0.62) 6%, rgba(35, 31, 25, 0.7) 50%, rgba(30, 27, 22, 0.62) 94%, rgba(0, 0, 0, 0.3) 100%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  color: #eae0ca;
+  border: 4px double rgba(233, 195, 73, 0.38);
+  border-radius: 28px;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.4), 0 20px 44px -12px rgba(0, 0, 0, 0.58);
+}
+
+.mushaf-modern {
+  background-color: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  color: var(--color-on-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 32px;
+  box-shadow: var(--glass-shadow);
+}
+
+/* 3D Paper Page Flip Animation */
+.book-stage {
+  perspective: 1600px;
+}
+
+@keyframes pageFlipNext {
+  0% {
+    opacity: 0.72;
+    transform: rotateY(-16deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes pageFlipPrev {
+  0% {
+    opacity: 0.72;
+    transform: rotateY(16deg) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) scale(1);
+  }
+}
+
+.animate-flip-next {
+  transform-origin: right center;
+  animation: pageFlipNext 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-flip-prev {
+  transform-origin: left center;
+  animation: pageFlipPrev 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-flip-next,
+  .animate-flip-prev {
+    animation: none;
+  }
+}

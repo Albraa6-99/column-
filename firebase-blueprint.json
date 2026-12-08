@@ -1,0 +1,314 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private per-user cross-device settings, daily Wird summary, Adhan preferences, and IslamicTube subscriptions.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Owner Firebase Auth UID matching document parent path."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "User display name."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["ar", "en"],
+          "description": "Preferred UI language."
+        },
+        "showAdhanTab": {
+          "type": "boolean",
+          "description": "Whether the opt-in Adhan prayer feature is enabled."
+        },
+        "adhanSettingsJson": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Serialized JSON string for Adhan city, muezzin, and length settings."
+        },
+        "subscriptionsJson": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "Serialized JSON string of subscribed Islamic channels."
+        },
+        "wirdSummaryJson": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "Serialized JSON string of active Daily Wird progress."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest cross-device sync."
+        }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "IslamicChannel": {
+      "title": "IslamicChannel",
+      "description": "Public YouTuber-style Islamic Creator Channel created by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Creator Firebase Auth UID."
+        },
+        "channelTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Channel public display name."
+        },
+        "handle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "Channel handle identifier."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Channel Islamic mission description."
+        },
+        "country": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Creator country or region."
+        },
+        "speakerGender": {
+          "type": "string",
+          "enum": ["male", "female"],
+          "description": "Speaker category for viewer filtering."
+        },
+        "defaultCategory": {
+          "type": "string",
+          "enum": ["quran", "tafsir", "tajweed", "podcast", "islamic", "live"],
+          "description": "Primary Islamic channel category."
+        },
+        "subscribersCount": {
+          "type": "number",
+          "description": "Non-negative public subscriber counter."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for IslamicTube discovery."
+        },
+        "islamicVerified": {
+          "type": "boolean",
+          "description": "Verified authentic Islamic content compliance flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Latest update server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "channelTitle",
+        "handle",
+        "speakerGender",
+        "defaultCategory",
+        "subscribersCount",
+        "isPublic",
+        "islamicVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityTubeItem": {
+      "title": "CommunityTubeItem",
+      "description": "Published Islamic video, Short, or post synced globally to IslamicTube.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Creator Firebase Auth UID."
+        },
+        "channelId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Creator channel document ID."
+        },
+        "channelTitle": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Channel display title."
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["long", "short", "post"],
+          "description": "Content format: long video, Short, or community post."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["quran", "tafsir", "tajweed", "podcast", "islamic", "live", "shorts"],
+          "description": "Islamic category."
+        },
+        "speakerGender": {
+          "type": "string",
+          "enum": ["male", "female"],
+          "description": "Speaker voice/gender filter."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "description": "Islamic content title."
+        },
+        "body": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Post text or video description."
+        },
+        "mediaUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Verified /uploads/ path or safe HTTPS media URL."
+        },
+        "durationLabel": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Formatted duration label."
+        },
+        "likesCount": {
+          "type": "number",
+          "description": "Non-negative likes counter."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public visibility flag for IslamicTube feeds."
+        },
+        "islamicVerified": {
+          "type": "boolean",
+          "description": "Verified authentic Islamic content compliance flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Publication server timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "channelId",
+        "channelTitle",
+        "itemType",
+        "category",
+        "speakerGender",
+        "title",
+        "body",
+        "likesCount",
+        "isPublic",
+        "islamicVerified",
+        "createdAt"
+      ]
+    },
+    "RadioSyncRoom": {
+      "title": "RadioSyncRoom",
+      "description": "Cross-device synchronized radio & live room state document.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Room identifier."
+        },
+        "activeChannel": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Active broadcast channel ID."
+        },
+        "speakerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of current speaker or updating authenticated user."
+        },
+        "speakerName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Display name of current on-air speaker."
+        },
+        "queueCount": {
+          "type": "number",
+          "description": "Number of verified speakers waiting in queue."
+        },
+        "listenersCount": {
+          "type": "number",
+          "description": "Estimated active listeners."
+        },
+        "announcementAr": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Arabic live announcement banner."
+        },
+        "announcementEn": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "English live announcement banner."
+        },
+        "isPublic": {
+          "type": "boolean",
+          "description": "Public read visibility for cross-device radio listeners."
+        },
+        "islamicVerified": {
+          "type": "boolean",
+          "description": "Verified Islamic broadcast flag."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest sync."
+        }
+      },
+      "required": [
+        "roomId",
+        "activeChannel",
+        "speakerUid",
+        "speakerName",
+        "queueCount",
+        "listenersCount",
+        "isPublic",
+        "islamicVerified",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/private/{docId}": {
+      "schema": {
+        "$ref": "#/entities/UserPrivateProfile"
+      },
+      "description": "Owner-only private document storing cross-device Adhan settings, Wird progress, and channel subscriptions."
+    },
+    "/channels/{channelId}": {
+      "schema": {
+        "$ref": "#/entities/IslamicChannel"
+      },
+      "description": "Public YouTuber-style Islamic Creator Channels, keyed by creator UID."
+    },
+    "/communityItems/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/CommunityTubeItem"
+      },
+      "description": "Global IslamicTube community videos, Shorts, and posts created by users."
+    },
+    "/radioSync/{roomId}": {
+      "schema": {
+        "$ref": "#/entities/RadioSyncRoom"
+      },
+      "description": "Cross-device synchronized radio room state and live announcer status."
+    }
+  }
+}

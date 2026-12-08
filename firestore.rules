@@ -1,0 +1,265 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // =========================================================================
+    // HELPER FUNCTIONS
+    // =========================================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSafeMediaRef(val) {
+      return val is string && val.size() <= 500 && (val == '' || val.matches('^(/uploads/|https://).*$'));
+    }
+
+    // =========================================================================
+    // ENTITY VALIDATION BLUEPRINTS
+    // =========================================================================
+
+    function isValidPrivateProfile(data, userId) {
+      let req = ['uid', 'updatedAt'];
+      let opt = [
+        'displayName',
+        'language',
+        'showAdhanTab',
+        'adhanSettingsJson',
+        'subscriptionsJson',
+        'wirdSummaryJson'
+      ];
+      return data.keys().hasAll(req)
+        && data.keys().hasOnly(req.concat(opt))
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 80))
+        && (!('language' in data) || (data.language in ['ar', 'en']))
+        && (!('showAdhanTab' in data) || (data.showAdhanTab is bool))
+        && (!('adhanSettingsJson' in data) || (data.adhanSettingsJson is string && data.adhanSettingsJson.size() <= 4000))
+        && (!('subscriptionsJson' in data) || (data.subscriptionsJson is string && data.subscriptionsJson.size() <= 8000))
+        && (!('wirdSummaryJson' in data) || (data.wirdSummaryJson is string && data.wirdSummaryJson.size() <= 8000));
+    }
+
+    function isValidChannel(data, channelId) {
+      let req = [
+        'ownerId',
+        'channelTitle',
+        'handle',
+        'speakerGender',
+        'defaultCategory',
+        'subscribersCount',
+        'isPublic',
+        'islamicVerified',
+        'createdAt',
+        'updatedAt'
+      ];
+      let opt = ['bio', 'country'];
+      return data.keys().hasAll(req)
+        && data.keys().hasOnly(req.concat(opt))
+        && data.ownerId is string && data.ownerId == channelId
+        && data.channelTitle is string && data.channelTitle.size() >= 2 && data.channelTitle.size() <= 80
+        && data.handle is string && data.handle.size() >= 2 && data.handle.size() <= 40
+        && data.speakerGender in ['male', 'female']
+        && data.defaultCategory in ['quran', 'tafsir', 'tajweed', 'podcast', 'islamic', 'live']
+        && data.subscribersCount is number && data.subscribersCount >= 0 && data.subscribersCount <= 10000000
+        && data.isPublic is bool
+        && data.islamicVerified is bool && data.islamicVerified == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
+        && (!('country' in data) || (data.country is string && data.country.size() <= 60));
+    }
+
+    function isValidCommunityItem(data) {
+      let req = [
+        'ownerId',
+        'channelId',
+        'channelTitle',
+        'itemType',
+        'category',
+        'speakerGender',
+        'title',
+        'body',
+        'likesCount',
+        'isPublic',
+        'islamicVerified',
+        'createdAt'
+      ];
+      let opt = ['mediaUrl', 'durationLabel'];
+      return data.keys().hasAll(req)
+        && data.keys().hasOnly(req.concat(opt))
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && data.channelId is string && data.channelId == data.ownerId
+        && data.channelTitle is string && data.channelTitle.size() >= 2 && data.channelTitle.size() <= 80
+        && data.itemType in ['long', 'short', 'post']
+        && data.category in ['quran', 'tafsir', 'tajweed', 'podcast', 'islamic', 'live', 'shorts']
+        && data.speakerGender in ['male', 'female']
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 140
+        && data.body is string && data.body.size() <= 2000
+        && data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 10000000
+        && data.isPublic is bool
+        && data.islamicVerified is bool && data.islamicVerified == true
+        && data.createdAt is timestamp
+        && (!('mediaUrl' in data) || isSafeMediaRef(data.mediaUrl))
+        && (!('durationLabel' in data) || (data.durationLabel is string && data.durationLabel.size() <= 24));
+    }
+
+    function isValidRadioSync(data, roomId) {
+      let req = [
+        'roomId',
+        'activeChannel',
+        'speakerUid',
+        'speakerName',
+        'queueCount',
+        'listenersCount',
+        'isPublic',
+        'islamicVerified',
+        'updatedAt'
+      ];
+      let opt = ['announcementAr', 'announcementEn'];
+      return data.keys().hasAll(req)
+        && data.keys().hasOnly(req.concat(opt))
+        && data.roomId is string && data.roomId == roomId
+        && data.activeChannel is string && data.activeChannel.size() >= 1 && data.activeChannel.size() <= 64
+        && data.speakerUid is string && data.speakerUid == request.auth.uid
+        && data.speakerName is string && data.speakerName.size() >= 1 && data.speakerName.size() <= 80
+        && data.queueCount is number && data.queueCount >= 0 && data.queueCount <= 500
+        && data.listenersCount is number && data.listenersCount >= 0 && data.listenersCount <= 100000
+        && data.isPublic is bool
+        && data.islamicVerified is bool && data.islamicVerified == true
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && (!('announcementAr' in data) || (data.announcementAr is string && data.announcementAr.size() <= 300))
+        && (!('announcementEn' in data) || (data.announcementEn is string && data.announcementEn.size() <= 300));
+    }
+
+    // =========================================================================
+    // DEFAULT DENY ALL
+    // =========================================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Connection health check endpoint for startup testConnection()
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, write: if false;
+    }
+
+    // =========================================================================
+    // COLLECTION 1: PRIVATE USER SYNC (/users/{userId}/private/{docId})
+    // =========================================================================
+
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isValidId(userId) && isValidId(docId)
+        && isEmailVerified() && isOwner(userId)
+        && isValidPrivateProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isValidId(docId)
+        && isEmailVerified() && isOwner(userId)
+        && isValidPrivateProfile(incoming(), userId)
+        && incoming().uid == existing().uid;
+      allow delete: if isValidId(userId) && isValidId(docId) && isOwner(userId);
+    }
+
+    // =========================================================================
+    // COLLECTION 2: PUBLIC ISLAMIC CREATOR CHANNELS (/channels/{channelId})
+    // =========================================================================
+
+    match /channels/{channelId} {
+      allow get: if isValidId(channelId)
+        && (isOwner(channelId) || resource == null || (existing().isPublic == true && existing().islamicVerified == true));
+      allow list: if existing().isPublic == true && existing().islamicVerified == true;
+      allow create: if isValidId(channelId)
+        && isEmailVerified()
+        && channelId == request.auth.uid
+        && isValidChannel(incoming(), channelId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().subscribersCount == 0;
+      allow update: if isValidId(channelId)
+        && isEmailVerified()
+        && isValidChannel(incoming(), channelId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isOwner(existing().ownerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['channelTitle', 'handle', 'bio', 'country', 'speakerGender', 'defaultCategory', 'isPublic', 'updatedAt']))
+          || (existing().isPublic == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['subscribersCount', 'updatedAt'])
+            && math.abs(incoming().subscribersCount - existing().subscribersCount) <= 1)
+        );
+      allow delete: if isValidId(channelId) && isEmailVerified() && isOwner(existing().ownerId);
+    }
+
+    // =========================================================================
+    // COLLECTION 3: GLOBAL ISLAMICTUBE ITEMS (/communityItems/{itemId})
+    // =========================================================================
+
+    match /communityItems/{itemId} {
+      allow get: if isValidId(itemId)
+        && (resource == null || (existing().isPublic == true && existing().islamicVerified == true) || isOwner(existing().ownerId));
+      allow list: if existing().isPublic == true && existing().islamicVerified == true;
+      allow create: if isValidId(itemId)
+        && isEmailVerified()
+        && isValidCommunityItem(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().likesCount >= 0 && incoming().likesCount <= 1;
+      allow update: if isValidId(itemId)
+        && isEmailVerified()
+        && isValidCommunityItem(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().channelId == existing().channelId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (isOwner(existing().ownerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'body', 'category', 'isPublic']))
+          || (existing().isPublic == true
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount'])
+            && math.abs(incoming().likesCount - existing().likesCount) <= 1)
+        );
+      allow delete: if isValidId(itemId) && isEmailVerified() && isOwner(existing().ownerId);
+    }
+
+    // =========================================================================
+    // COLLECTION 4: CROSS-DEVICE RADIO SYNC (/radioSync/{roomId})
+    // =========================================================================
+
+    match /radioSync/{roomId} {
+      allow get: if isValidId(roomId)
+        && (resource == null || (existing().isPublic == true && existing().islamicVerified == true));
+      allow list: if existing().isPublic == true && existing().islamicVerified == true;
+      allow create: if isValidId(roomId)
+        && isEmailVerified()
+        && isValidRadioSync(incoming(), roomId);
+      allow update: if isValidId(roomId)
+        && isEmailVerified()
+        && isValidRadioSync(incoming(), roomId)
+        && incoming().roomId == existing().roomId;
+      allow delete: if false;
+    }
+  }
+}
